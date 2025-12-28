@@ -1,0 +1,20 @@
+# AI Fashion Director API Dependencies
+
+# Web Framework
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.0.0
+
+# AI/ML
+openai>=1.0.0
+google-genai>=0.3.0
+
+# Data Processing
+pandas>=2.0.0
+Pillow>=10.0.0
+
+# HTTP Client
+requests>=2.31.0
+
+# Environment Variables (optional)
+python-dotenv>=1.0.0

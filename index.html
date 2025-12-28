@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fashion Director</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f5f5f7;
+            --bg-secondary: #ffffff;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --accent: #0071e3;
+            --accent-hover: #0077ed;
+            --border: rgba(0, 0, 0, 0.06);
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+            --radius-sm: 12px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f5f7;
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header - Glassmorphism */
+        .header {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 32px);
+            max-width: 800px;
+            height: 56px;
+            background: var(--glass-bg);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 980px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .logo {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .saved-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 980px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .saved-btn:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .saved-badge {
+            background: var(--accent);
+            color: white;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 980px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 24px 60px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeUp 0.8s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-top: 8px;
+        }
+
+        /* Input Card - Glassmorphism */
+        .input-card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--glass-bg);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            box-shadow: var(--glass-shadow);
+            animation: fadeUp 0.8s ease-out 0.1s both;
+        }
+
+        /* Gender Toggle */
+        .gender-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .gender-btn {
+            flex: 1;
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .gender-btn.active {
+            background: white;
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .gender-btn:not(.active):hover {
+            color: var(--text-primary);
+        }
+
+        /* Textarea */
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: var(--radius-md);
+            font-size: 0.9375rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            resize: none;
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.9);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12);
+        }
+
+        textarea::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Button */
+        .btn-primary {
+            width: 100%;
+            padding: 14px 24px;
+            margin-top: 16px;
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #000;
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 24px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .loading-subtext {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        /* Error */
+        .error-message {
+            background: rgba(255, 59, 48, 0.15);
+            color: #ff3b30;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            margin-top: 16px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        /* ==================== */
+        /* Result Modal - Glass */
+        /* ==================== */
+        .result-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 200;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .result-overlay.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-modal {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+            background: var(--glass-bg);
+            backdrop-filter: saturate(180%) blur(24px);
+            -webkit-backdrop-filter: saturate(180%) blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+            animation: modalUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        @keyframes modalUp {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Modal Header */
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 28px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .result-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .btn-close {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: var(--text-primary);
+        }
+
+        /* Modal Body */
+        .result-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        /* Lookbook */
+        .lookbook-section {
+            background: rgba(0, 0, 0, 0.02);
+            padding: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lookbook-card {
+            width: 100%;
+            max-width: 400px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .lookbook-image {
+            width: 100%;
+            display: block;
+            aspect-ratio: 3/4;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        /* Products Section */
+        .products-section {
+            padding: 28px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .description-card {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+        }
+
+        .description-card p {
+            font-size: 0.9375rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        .products-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 16px;
+        }
+
+        .products-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: var(--transition);
+        }
+
+        .product-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .product-image {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #f5f5f7;
+            flex-shrink: 0;
+        }
+
+        .product-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .product-category {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .product-brand {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .product-name {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin: 2px 0 4px;
+        }
+
+        .product-price {
+            font-size: 0.9375rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .product-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-buy {
+            padding: 8px 16px;
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            border-radius: 980px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            text-decoration: none;
+            text-align: center;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-buy:hover {
+            background: #000;
+        }
+
+        .btn-save {
+            padding: 8px 16px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 980px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-save:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-save.saved {
+            background: #34c759;
+            border-color: #34c759;
+            color: white;
+        }
+
+        /* Loading Overlay on Result */
+        .result-loading-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 10;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .result-loading-overlay.active {
+            display: flex;
+        }
+
+        .result-loading-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .result-loading-subtext {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: -12px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 280px;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #34c759);
+            border-radius: 100px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-percent {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: -8px;
+        }
+
+        /* New Request Section in Modal */
+        .new-request-section {
+            padding: 20px 28px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .new-request-section h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .new-request-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .new-request-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 980px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .new-request-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+        }
+
+        .new-request-btn {
+            padding: 12px 24px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 980px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .new-request-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .new-request-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ==================== */
+        /* Saved Modal */
+        /* ==================== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 300;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: var(--glass-bg);
+            backdrop-filter: saturate(180%) blur(24px);
+            -webkit-backdrop-filter: saturate(180%) blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+            animation: modalUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .modal-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 12px 24px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            overflow-x: auto;
+        }
+
+        .modal-tab {
+            padding: 6px 14px;
+            background: transparent;
+            border: none;
+            border-radius: 980px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .modal-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-tab.active {
+            background: var(--text-primary);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .saved-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .saved-card {
+            background: white;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            position: relative;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .saved-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .saved-card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+
+        .saved-card-info {
+            padding: 14px;
+        }
+
+        .saved-card-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 26px;
+            height: 26px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 0.875rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .saved-card:hover .saved-card-delete {
+            opacity: 1;
+        }
+
+        .saved-card-delete:hover {
+            background: #ff3b30;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 980px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 400;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .result-body {
+                grid-template-columns: 1fr;
+            }
+
+            .lookbook-section {
+                padding: 20px;
+            }
+
+            .lookbook-card {
+                max-width: 320px;
+            }
+
+            .products-section {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .header {
+                top: 12px;
+                width: calc(100% - 24px);
+                height: 48px;
+                padding: 0 16px;
+            }
+
+            .logo {
+                font-size: 0.875rem;
+            }
+
+            .main {
+                padding: 80px 16px 40px;
+            }
+
+            .hero h1 {
+                font-size: 1.5rem;
+                white-space: normal;
+            }
+
+            .input-card {
+                padding: 24px;
+            }
+
+            .result-overlay {
+                padding: 12px;
+            }
+
+            .result-header {
+                padding: 16px 20px;
+            }
+
+            .lookbook-section, .products-section {
+                padding: 20px;
+            }
+
+            .new-request-section {
+                padding: 16px 20px;
+            }
+
+            .new-request-row {
+                flex-direction: column;
+            }
+
+            .product-card {
+                flex-wrap: wrap;
+            }
+
+            .product-actions {
+                width: 100%;
+                flex-direction: row;
+                margin-top: 8px;
+            }
+
+            .product-actions > * {
+                flex: 1;
+                text-align: center;
+            }
+
+            .modal {
+                width: 95%;
+            }
+
+            .saved-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">AI Fashion Director</div>
+        <button class="saved-btn" onclick="openSavedModal()">
+            <span>저장</span>
+            <span class="saved-badge" id="savedCount">0</span>
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <section class="hero">
+            <h1>AI가 당신의 스타일을 완성합니다</h1>
+            <p>무신사 실제 상품으로 맞춤 코디 추천</p>
+        </section>
+
+        <div class="input-card">
+            <div class="gender-toggle">
+                <button class="gender-btn active" data-gender="남성">남성</button>
+                <button class="gender-btn" data-gender="여성">여성</button>
+            </div>
+
+            <textarea id="userQuery" placeholder="어떤 코디를 원하시나요?
+
+예: 여름용 시원한 캐주얼 코디
+예: 겨울 데이트룩, 20만원 이내로
+예: 봄 출근룩, 깔끔하게"></textarea>
+
+            <button class="btn-primary" id="recommendBtn">코디 추천받기</button>
+
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">AI가 코디를 구성하고 있습니다</p>
+            <p class="loading-subtext">약 30초 정도 소요됩니다</p>
+        </div>
+    </main>
+
+    <!-- Result Modal -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-modal" style="position: relative;">
+            <!-- Loading Overlay -->
+            <div class="result-loading-overlay" id="resultLoadingOverlay">
+                <div class="result-loading-text">코디를 구성하고 있습니다</div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-percent" id="progressPercent">0%</div>
+                <div class="result-loading-subtext">잠시만 기다려주세요</div>
+            </div>
+
+            <div class="result-header">
+                <h2>추천 코디</h2>
+                <button class="btn-close" onclick="closeResult()">&times;</button>
+            </div>
+
+            <div class="result-body">
+                <div class="lookbook-section">
+                    <div class="lookbook-card">
+                        <img id="lookbookImage" class="lookbook-image" alt="AI Generated Lookbook">
+                    </div>
+                </div>
+
+                <div class="products-section">
+                    <div class="description-card">
+                        <p id="description"></p>
+                    </div>
+
+                    <div class="products-title">추천 상품</div>
+                    <div id="productsList" class="products-list"></div>
+                </div>
+            </div>
+
+            <div class="new-request-section">
+                <h4>다른 스타일 요청하기</h4>
+                <div class="new-request-row">
+                    <input type="text" class="new-request-input" id="newQueryInput" placeholder="예: 좀 더 캐주얼하게, 색상을 밝게...">
+                    <button class="new-request-btn" id="newRequestBtn">다시 추천받기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Modal -->
+    <div class="modal-overlay" id="savedModalOverlay" onclick="closeSavedModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>저장된 상품</h2>
+                <button class="modal-close" onclick="closeSavedModal()">&times;</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="filterItems('all', this)">전체</button>
+                <button class="modal-tab" onclick="filterItems('outer', this)">아우터</button>
+                <button class="modal-tab" onclick="filterItems('top', this)">상의</button>
+                <button class="modal-tab" onclick="filterItems('pants', this)">하의</button>
+                <button class="modal-tab" onclick="filterItems('shoes', this)">신발</button>
+            </div>
+            <div class="modal-body">
+                <div id="savedGrid" class="saved-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        const STORAGE_KEY = 'savedFashionItems';
+        let selectedGender = '남성';
+        let currentFilter = 'all';
+
+        // Storage
+        const getSaved = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        const setSaved = (items) => localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+
+        function saveProduct(product, category) {
+            const items = getSaved();
+            if (items.some(i => i.url === product.url)) {
+                showToast('이미 저장된 상품입니다');
+                return false;
+            }
+            items.push({ ...product, category, savedAt: new Date().toISOString() });
+            setSaved(items);
+            updateCount();
+            showToast('상품이 저장되었습니다');
+            return true;
+        }
+
+        function deleteProduct(url) {
+            setSaved(getSaved().filter(i => i.url !== url));
+            updateCount();
+            renderSaved(currentFilter);
+        }
+
+        function updateCount() {
+            document.getElementById('savedCount').textContent = getSaved().length;
+        }
+
+        // Saved Modal
+        function openSavedModal() {
+            document.getElementById('savedModalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            renderSaved('all');
+        }
+
+        function closeSavedModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('savedModalOverlay').classList.remove('active');
+            if (!document.getElementById('resultOverlay').classList.contains('active')) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        function filterItems(category, btn) {
+            currentFilter = category;
+            document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderSaved(category);
+        }
+
+        function renderSaved(category) {
+            const items = getSaved().filter(i => category === 'all' || i.category === category);
+            const grid = document.getElementById('savedGrid');
+            const names = { outer: '아우터', top: '상의', pants: '하의', shoes: '신발' };
+
+            if (!items.length) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">📦</div>
+                        <p>저장된 상품이 없습니다</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(item => `
+                <div class="saved-card">
+                    <button class="saved-card-delete" onclick="deleteProduct('${item.url}')">&times;</button>
+                    <img src="${item.image_url || ''}" class="saved-card-image" alt="${item.name}">
+                    <div class="saved-card-info">
+                        <div class="product-category">${names[item.category] || item.category}</div>
+                        <div class="product-brand">${item.brand || ''}</div>
+                        <div class="product-price">${formatPrice(item.price || item.price_original)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Gender Toggle
+        document.querySelectorAll('.gender-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedGender = btn.dataset.gender;
+            });
+        });
+
+        // Main Recommend
+        document.getElementById('recommendBtn').addEventListener('click', () => {
+            const query = document.getElementById('userQuery').value.trim();
+            if (!query) {
+                showError('코디 요청을 입력해주세요');
+                return;
+            }
+            fetchRecommendation(query);
+        });
+
+        // New Request from Modal
+        document.getElementById('newRequestBtn').addEventListener('click', () => {
+            const query = document.getElementById('newQueryInput').value.trim();
+            if (!query) {
+                showToast('요청을 입력해주세요');
+                return;
+            }
+            document.getElementById('newQueryInput').value = '';
+            fetchRecommendation(query, true); // true = 모달에서 요청
+        });
+
+        document.getElementById('newQueryInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('newRequestBtn').click();
+            }
+        });
+
+        // Ctrl/Cmd + Enter to submit
+        document.getElementById('userQuery').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                document.getElementById('recommendBtn').click();
+            }
+        });
+
+        let progressInterval = null;
+
+        function startProgress() {
+            let progress = 0;
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+
+            // 빠르게 시작해서 점점 느려지는 패턴
+            progressInterval = setInterval(() => {
+                if (progress < 30) {
+                    progress += 2;
+                } else if (progress < 60) {
+                    progress += 1;
+                } else if (progress < 85) {
+                    progress += 0.5;
+                } else if (progress < 95) {
+                    progress += 0.2;
+                }
+
+                progressBar.style.width = progress + '%';
+                progressPercent.textContent = Math.floor(progress) + '%';
+            }, 300);
+        }
+
+        function stopProgress() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+                progressInterval = null;
+            }
+            // 완료 애니메이션
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+        }
+
+        function resetProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+        }
+
+        async function fetchRecommendation(query, isFromModal = false) {
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('recommendBtn').disabled = true;
+            document.getElementById('newRequestBtn').disabled = true;
+
+            if (isFromModal) {
+                // 모달에서 다시 요청 - 기존 화면 위에 로딩 오버레이
+                resetProgress();
+                document.getElementById('resultLoadingOverlay').classList.add('active');
+                startProgress();
+            } else {
+                // 처음 요청 - 메인 로딩
+                closeResult();
+                document.getElementById('loading').classList.add('active');
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/coordinate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_query: query,
+                        gender: selectedGender,
+                        chat_history: []
+                    })
+                });
+
+                const data = await res.json();
+
+                if (isFromModal) {
+                    stopProgress();
+                    await new Promise(r => setTimeout(r, 300)); // 100% 보여주기
+                }
+
+                if (data.success) {
+                    displayResult(data);
+                } else {
+                    showError(data.error || '코디 생성에 실패했습니다');
+                    if (isFromModal) {
+                        document.getElementById('resultLoadingOverlay').classList.remove('active');
+                    }
+                }
+            } catch (err) {
+                showError('서버에 연결할 수 없습니다');
+                if (isFromModal) {
+                    document.getElementById('resultLoadingOverlay').classList.remove('active');
+                }
+            } finally {
+                stopProgress();
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('resultLoadingOverlay').classList.remove('active');
+                document.getElementById('recommendBtn').disabled = false;
+                document.getElementById('newRequestBtn').disabled = false;
+            }
+        }
+
+        function displayResult(data) {
+            document.getElementById('lookbookImage').src = data.lookbook_url;
+            document.getElementById('description').textContent = data.description;
+
+            const list = document.getElementById('productsList');
+            list.innerHTML = '';
+
+            const names = { outer: '아우터', top: '상의', pants: '하의', shoes: '신발' };
+            const order = ['outer', 'top', 'pants', 'shoes'];
+
+            order.forEach(cat => {
+                const p = data.products[cat];
+                if (!p) return;
+
+                const saved = getSaved().some(i => i.url === p.url);
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.image_url || ''}" class="product-image" alt="${p.name}">
+                    <div class="product-info">
+                        <div class="product-category">${names[cat]}</div>
+                        <div class="product-brand">${p.brand || ''}</div>
+                        <div class="product-name">${p.name || ''}</div>
+                        <div class="product-price">${formatPrice(p.price || p.price_original)}</div>
+                    </div>
+                    <div class="product-actions">
+                        <a href="${p.url}" target="_blank" class="btn-buy">구매</a>
+                        <button class="btn-save ${saved ? 'saved' : ''}" onclick="handleSave(this, ${JSON.stringify(p).replace(/"/g, '&quot;')}, '${cat}')">
+                            ${saved ? '저장됨' : '저장'}
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            document.getElementById('resultOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeResult() {
+            document.getElementById('resultOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function handleSave(btn, product, category) {
+            if (btn.classList.contains('saved')) {
+                // 저장 취소
+                unsaveProduct(product.url);
+                btn.classList.remove('saved');
+                btn.textContent = '저장';
+                showToast('저장이 취소되었습니다');
+            } else {
+                // 저장
+                if (saveProduct(product, category)) {
+                    btn.classList.add('saved');
+                    btn.textContent = '저장됨';
+                }
+            }
+        }
+
+        function unsaveProduct(url) {
+            setSaved(getSaved().filter(i => i.url !== url));
+            updateCount();
+        }
+
+        function formatPrice(price) {
+            if (!price) return '';
+            const num = typeof price === 'string' ? parseInt(price.replace(/\D/g, '')) : price;
+            return isNaN(num) ? price : `${num.toLocaleString()}원`;
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMessage');
+            el.textContent = msg;
+            el.classList.add('active');
+        }
+
+        // Init
+        updateCount();
+
+        // ESC to close modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('savedModalOverlay').classList.contains('active')) {
+                    closeSavedModal();
+                } else if (document.getElementById('resultOverlay').classList.contains('active')) {
+                    closeResult();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
